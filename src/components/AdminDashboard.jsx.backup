@@ -1,0 +1,603 @@
+import { useState, useEffect } from 'react'
+import { LogOut, Plus, Edit2, Trash2, Save, X, LayoutGrid, Package, Bot, Shield, FileText } from 'lucide-react'
+import {
+  getCategories,
+  getProducts,
+  addCategory,
+  updateCategory,
+  deleteCategory,
+  addProduct,
+  updateProduct,
+  deleteProduct,
+  getWarranty,
+  saveWarranty,
+  getDocs,
+  addDoc,
+  updateDoc,
+  deleteDoc
+} from '../utils/storage'
+
+function AdminDashboard({ onLogout, onDataChange }) {
+  const [activeTab, setActiveTab] = useState('categories')
+  const [categories, setCategories] = useState([])
+  const [products, setProducts] = useState([])
+  const [editingItem, setEditingItem] = useState(null)
+  const [isAdding, setIsAdding] = useState(false)
+  const [formData, setFormData] = useState({})
+  const [warrantyContent, setWarrantyContent] = useState('')
+  const [docs, setDocs] = useState([])
+
+  useEffect(() => {
+    loadData()
+  }, [])
+
+  const loadData = () => {
+    setCategories(getCategories())
+    setProducts(getProducts())
+    setWarrantyContent(getWarranty())
+    setDocs(getDocs())
+    onDataChange()
+  }
+
+  const handleAddCategory = () => {
+    setIsAdding(true)
+    setFormData({ name: '', icon: '', color: '#0F2A6B' })
+  }
+
+  const handleAddProduct = () => {
+    setIsAdding(true)
+    setFormData({
+      name: '',
+      description: '',
+      price: 0,
+      stock: 0,
+      category: categories[0]?.name || '',
+      image: ''
+    })
+  }
+
+  const handleSaveCategory = () => {
+    if (editingItem) {
+      updateCategory(editingItem.id, formData)
+    } else {
+      addCategory(formData)
+    }
+    setEditingItem(null)
+    setIsAdding(false)
+    setFormData({})
+    loadData()
+  }
+
+  const handleSaveProduct = () => {
+    const productData = {
+      ...formData,
+      price: Number(formData.price),
+      stock: Number(formData.stock)
+    }
+    if (editingItem) {
+      updateProduct(editingItem.id, productData)
+    } else {
+      addProduct(productData)
+    }
+    setEditingItem(null)
+    setIsAdding(false)
+    setFormData({})
+    loadData()
+  }
+
+  const handleEdit = (item) => {
+    setEditingItem(item)
+    setFormData(item)
+    setIsAdding(false)
+  }
+
+  const handleDelete = (id, type) => {
+    if (window.confirm('Bạn có chắc muốn xóa?')) {
+      if (type === 'category') {
+        deleteCategory(id)
+      } else {
+        deleteProduct(id)
+      }
+      loadData()
+    }
+  }
+
+  const handleCancel = () => {
+    setEditingItem(null)
+    setIsAdding(false)
+    setFormData({})
+  }
+
+  const handleSaveWarranty = () => {
+    saveWarranty(warrantyContent)
+    onDataChange()
+    alert('Đã lưu chính sách bảo hành!')
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50 flex">
+      {/* Sidebar */}
+      <aside className="w-64 bg-gradient-to-br from-navy-900 to-navy-800 text-white flex flex-col">
+        <div className="p-6 border-b border-white/10">
+          <div className="flex items-center space-x-3">
+            <div className="w-10 h-10 bg-gradient-to-br from-cyan-400 to-cyan-600 rounded-xl flex items-center justify-center">
+              <Bot className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <div className="font-bold text-lg">TapHoaAI</div>
+              <div className="text-xs text-gray-300">Admin Panel</div>
+            </div>
+          </div>
+        </div>
+
+        <nav className="flex-1 p-4 space-y-2">
+          <button
+            onClick={() => setActiveTab('categories')}
+            className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 ${
+              activeTab === 'categories'
+                ? 'bg-white/20 text-white shadow-lg'
+                : 'text-gray-300 hover:bg-white/10 hover:text-white'
+            }`}
+          >
+            <LayoutGrid className="w-5 h-5" />
+            <span className="font-medium">Quản lý danh mục</span>
+          </button>
+          <button
+            onClick={() => setActiveTab('products')}
+            className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 ${
+              activeTab === 'products'
+                ? 'bg-white/20 text-white shadow-lg'
+                : 'text-gray-300 hover:bg-white/10 hover:text-white'
+            }`}
+          >
+            <Package className="w-5 h-5" />
+            <span className="font-medium">Quản lý sản phẩm</span>
+          </button>
+          <button
+            onClick={() => setActiveTab('warranty')}
+            className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 ${
+              activeTab === 'warranty'
+                ? 'bg-white/20 text-white shadow-lg'
+                : 'text-gray-300 hover:bg-white/10 hover:text-white'
+            }`}
+          >
+            <Shield className="w-5 h-5" />
+            <span className="font-medium">Chính sách bảo hành</span>
+          </button>
+        </nav>
+
+        <div className="p-4 border-t border-white/10">
+          <button
+            onClick={onLogout}
+            className="w-full flex items-center justify-center space-x-2 px-4 py-3 bg-white/10 hover:bg-white/20 rounded-xl transition-all duration-200"
+          >
+            <LogOut className="w-4 h-4" />
+            <span>Đăng xuất</span>
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <main className="flex-1 overflow-auto">
+        <div className="max-w-6xl mx-auto p-8">
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-200">
+            <div className="p-6 border-b border-gray-200">
+              <h1 className="text-2xl font-bold text-gray-900">
+                {activeTab === 'categories' ? 'Quản lý danh mục' : activeTab === 'products' ? 'Quản lý sản phẩm' : 'Chính sách bảo hành'}
+              </h1>
+            </div>
+
+            <div className="p-6">
+              {activeTab === 'categories' ? (
+                <CategoryManager
+                  categories={categories}
+                  editingItem={editingItem}
+                  isAdding={isAdding}
+                  formData={formData}
+                  setFormData={setFormData}
+                  onAdd={handleAddCategory}
+                  onEdit={handleEdit}
+                  onDelete={(id) => handleDelete(id, 'category')}
+                  onSave={handleSaveCategory}
+                  onCancel={handleCancel}
+                />
+              ) : activeTab === 'products' ? (
+                <ProductManager
+                  products={products}
+                  categories={categories}
+                  editingItem={editingItem}
+                  isAdding={isAdding}
+                  formData={formData}
+                  setFormData={setFormData}
+                  onAdd={handleAddProduct}
+                  onEdit={handleEdit}
+                  onDelete={(id) => handleDelete(id, 'product')}
+                  onSave={handleSaveProduct}
+                  onCancel={handleCancel}
+                />
+              ) : (
+                <WarrantyManager
+                  warrantyContent={warrantyContent}
+                  setWarrantyContent={setWarrantyContent}
+                  onSave={handleSaveWarranty}
+                />
+              )}
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  )
+}
+
+function CategoryManager({
+  categories,
+  editingItem,
+  isAdding,
+  formData,
+  setFormData,
+  onAdd,
+  onEdit,
+  onDelete,
+  onSave,
+  onCancel
+}) {
+  return (
+    <div>
+      <div className="flex justify-between items-center mb-6">
+        <h2 className="text-xl font-bold text-gray-900">Danh mục sản phẩm</h2>
+        {!isAdding && !editingItem && (
+          <button
+            onClick={onAdd}
+            className="flex items-center space-x-2 px-4 py-2 bg-gradient-to-r from-navy-900 to-navy-700 text-white rounded-xl hover:shadow-lg transition-all duration-200"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Thêm danh mục</span>
+          </button>
+        )}
+      </div>
+
+      {(isAdding || editingItem) && (
+        <div className="bg-gradient-to-br from-gray-50 to-cyan-50 p-6 rounded-xl mb-6 border border-gray-200">
+          <h3 className="font-semibold text-gray-900 mb-4">
+            {isAdding ? 'Thêm danh mục mới' : 'Chỉnh sửa danh mục'}
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Tên danh mục
+              </label>
+              <input
+                type="text"
+                value={formData.name || ''}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                className="w-full px-4 py-2 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-navy-500 focus:border-transparent transition-all"
+                placeholder="VD: Cursor"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Icon (emoji)
+              </label>
+              <input
+                type="text"
+                value={formData.icon || ''}
+                onChange={(e) => setFormData({ ...formData, icon: e.target.value })}
+                className="w-full px-4 py-2 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-navy-500 focus:border-transparent transition-all"
+                placeholder="VD: ▶️"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Màu chính
+              </label>
+              <div className="flex gap-2">
+                <input
+                  type="color"
+                  value={formData.color || '#0F2A6B'}
+                  onChange={(e) => setFormData({ ...formData, color: e.target.value })}
+                  className="w-16 h-10 border-2 border-gray-300 rounded-xl cursor-pointer"
+                />
+                <input
+                  type="text"
+                  value={formData.color || '#0F2A6B'}
+                  onChange={(e) => setFormData({ ...formData, color: e.target.value })}
+                  className="flex-1 px-4 py-2 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-navy-500 focus:border-transparent transition-all"
+                  placeholder="#0F2A6B"
+                />
+              </div>
+            </div>
+          </div>
+          <div className="flex space-x-2">
+            <button
+              onClick={onSave}
+              className="flex items-center space-x-2 px-4 py-2 bg-gradient-to-r from-navy-900 to-navy-700 text-white rounded-xl hover:shadow-lg transition-all duration-200"
+            >
+              <Save className="w-4 h-4" />
+              <span>Lưu</span>
+            </button>
+            <button
+              onClick={onCancel}
+              className="flex items-center space-x-2 px-4 py-2 border-2 border-gray-300 rounded-xl hover:bg-gray-50 transition-all"
+            >
+              <X className="w-4 h-4" />
+              <span>Hủy</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {categories.map((category) => (
+          <div
+            key={category.id}
+            className="border-2 border-gray-200 rounded-xl p-4 flex items-center justify-between hover:shadow-lg transition-all duration-200"
+          >
+            <div className="flex items-center space-x-3">
+              <div
+                className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl"
+                style={{ background: `linear-gradient(to bottom right, ${category.color || '#0F2A6B'}, ${category.color || '#0F2A6B'}dd)` }}
+              >
+                {category.icon}
+              </div>
+              <div>
+                <span className="font-semibold text-gray-900 block">{category.name}</span>
+                <span className="text-xs text-gray-500">{category.color || '#0F2A6B'}</span>
+              </div>
+            </div>
+            <div className="flex space-x-2">
+              <button
+                onClick={() => onEdit(category)}
+                className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition"
+              >
+                <Edit2 className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => onDelete(category.id)}
+                className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function ProductManager({
+  products,
+  categories,
+  editingItem,
+  isAdding,
+  formData,
+  setFormData,
+  onAdd,
+  onEdit,
+  onDelete,
+  onSave,
+  onCancel
+}) {
+  return (
+    <div>
+      <div className="flex justify-between items-center mb-6">
+        <h2 className="text-xl font-bold text-gray-900">Sản phẩm</h2>
+        {!isAdding && !editingItem && (
+          <button
+            onClick={onAdd}
+            className="flex items-center space-x-2 px-4 py-2 bg-gradient-to-r from-navy-900 to-navy-700 text-white rounded-xl hover:shadow-lg transition-all duration-200"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Thêm sản phẩm</span>
+          </button>
+        )}
+      </div>
+
+      {(isAdding || editingItem) && (
+        <div className="bg-gradient-to-br from-gray-50 to-cyan-50 p-6 rounded-xl mb-6 border border-gray-200">
+          <h3 className="font-semibold text-gray-900 mb-4">
+            {isAdding ? 'Thêm sản phẩm mới' : 'Chỉnh sửa sản phẩm'}
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Tên sản phẩm
+              </label>
+              <input
+                type="text"
+                value={formData.name || ''}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                className="w-full px-4 py-2 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-navy-500 focus:border-transparent transition-all"
+              />
+            </div>
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Mô tả
+              </label>
+              <textarea
+                value={formData.description || ''}
+                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                className="w-full px-4 py-2 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-navy-500 focus:border-transparent transition-all"
+                rows="3"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Giá (VNĐ)
+              </label>
+              <input
+                type="number"
+                value={formData.price || 0}
+                onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+                className="w-full px-4 py-2 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-navy-500 focus:border-transparent transition-all"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Số lượng
+              </label>
+              <input
+                type="number"
+                value={formData.stock || 0}
+                onChange={(e) => setFormData({ ...formData, stock: e.target.value })}
+                className="w-full px-4 py-2 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-navy-500 focus:border-transparent transition-all"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Danh mục
+              </label>
+              <select
+                value={formData.category || ''}
+                onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                className="w-full px-4 py-2 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-navy-500 focus:border-transparent transition-all"
+              >
+                {categories.map((cat) => (
+                  <option key={cat.id} value={cat.name}>
+                    {cat.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Icon/Ảnh (emoji hoặc URL)
+              </label>
+              <input
+                type="text"
+                value={formData.image || ''}
+                onChange={(e) => setFormData({ ...formData, image: e.target.value })}
+                className="w-full px-4 py-2 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-navy-500 focus:border-transparent transition-all"
+                placeholder="VD: ▶️ hoặc https://..."
+              />
+            </div>
+          </div>
+          <div className="flex space-x-2">
+            <button
+              onClick={onSave}
+              className="flex items-center space-x-2 px-4 py-2 bg-gradient-to-r from-navy-900 to-navy-700 text-white rounded-xl hover:shadow-lg transition-all duration-200"
+            >
+              <Save className="w-4 h-4" />
+              <span>Lưu</span>
+            </button>
+            <button
+              onClick={onCancel}
+              className="flex items-center space-x-2 px-4 py-2 border-2 border-gray-300 rounded-xl hover:bg-gray-50 transition-all"
+            >
+              <X className="w-4 h-4" />
+              <span>Hủy</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="overflow-x-auto rounded-xl border border-gray-200">
+        <table className="w-full">
+          <thead className="bg-gradient-to-r from-gray-50 to-gray-100">
+            <tr>
+              <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                Sản phẩm
+              </th>
+              <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                Danh mục
+              </th>
+              <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                Giá
+              </th>
+              <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                Số lượng
+              </th>
+              <th className="px-6 py-4 text-right text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                Thao tác
+              </th>
+            </tr>
+          </thead>
+          <tbody className="bg-white divide-y divide-gray-200">
+            {products.map((product) => (
+              <tr key={product.id} className="hover:bg-gray-50 transition-colors">
+                <td className="px-6 py-4">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-12 h-12 bg-gradient-to-br from-navy-900 to-navy-700 rounded-xl flex items-center justify-center text-xl flex-shrink-0">
+                      {product.image}
+                    </div>
+                    <div>
+                      <div className="font-semibold text-gray-900">{product.name}</div>
+                      <div className="text-sm text-gray-500 line-clamp-1">
+                        {product.description}
+                      </div>
+                    </div>
+                  </div>
+                </td>
+                <td className="px-6 py-4">
+                  <span className="inline-flex px-3 py-1 text-sm font-medium bg-cyan-50 text-cyan-700 rounded-full">
+                    {product.category}
+                  </span>
+                </td>
+                <td className="px-6 py-4 text-sm font-semibold text-gray-900">
+                  {new Intl.NumberFormat('vi-VN').format(product.price)}đ
+                </td>
+                <td className="px-6 py-4 text-sm text-gray-900">{product.stock}</td>
+                <td className="px-6 py-4 text-right">
+                  <div className="flex justify-end space-x-2">
+                    <button
+                      onClick={() => onEdit(product)}
+                      className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition"
+                    >
+                      <Edit2 className="w-4 h-4" />
+                    </button>
+                    <button
+                      onClick={() => onDelete(product.id)}
+                      className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}
+
+function WarrantyManager({ warrantyContent, setWarrantyContent, onSave }) {
+  return (
+    <div>
+      <div className="mb-6">
+        <h2 className="text-xl font-bold text-gray-900 mb-2">Nội dung chính sách bảo hành</h2>
+        <p className="text-gray-600 text-sm">
+          Nội dung này sẽ hiển thị khi khách hàng bấm nút "Chính sách bảo hành" trên sản phẩm.
+        </p>
+      </div>
+
+      <div className="mb-6">
+        <label className="block text-sm font-medium text-gray-700 mb-2">
+          Nội dung chính sách
+        </label>
+        <textarea
+          value={warrantyContent}
+          onChange={(e) => setWarrantyContent(e.target.value)}
+          className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-navy-500 focus:border-transparent transition-all font-mono text-sm"
+          rows="20"
+          placeholder="Nhập nội dung chính sách bảo hành..."
+        />
+        <p className="text-xs text-gray-500 mt-2">
+          Hỗ trợ định dạng đơn giản: # cho tiêu đề lớn, ## cho tiêu đề nhỏ, - cho danh sách
+        </p>
+      </div>
+
+      <button
+        onClick={onSave}
+        className="flex items-center space-x-2 px-6 py-3 bg-gradient-to-r from-navy-900 to-navy-700 text-white rounded-xl hover:shadow-lg transition-all duration-200 font-semibold"
+      >
+        <Save className="w-5 h-5" />
+        <span>Lưu chính sách</span>
+      </button>
+    </div>
+  )
+}
+
+export default AdminDashboard
