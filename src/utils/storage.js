@@ -5,12 +5,12 @@ const WARRANTY_KEY = 'taphoaai_warranty'
 const SETTINGS_KEY = 'taphoaai_settings'
 
 const initialCategories = [
-  { id: 1, name: 'CapCut', icon: '✂️', color: '#1a1a1a' },
-  { id: 2, name: 'Cursor', icon: '▶️', color: '#0F2A6B' },
-  { id: 3, name: 'GPT', icon: '🤖', color: '#10a37f' },
-  { id: 4, name: 'Canva', icon: '🎨', color: '#7d2ae8' },
-  { id: 5, name: 'Grok', icon: '🚀', color: '#2c2c2c' },
-  { id: 6, name: 'Gemini', icon: '✨', color: '#4285f4' },
+  { id: 1, name: 'CapCut', icon: 'https://upload.wikimedia.org/wikipedia/commons/f/fa/CapCut_Icon.png', color: '#1a1a1a' },
+  { id: 2, name: 'Cursor', icon: 'https://cursor.sh/brand/icon.svg', color: '#0F2A6B' },
+  { id: 3, name: 'GPT', icon: 'https://upload.wikimedia.org/wikipedia/commons/0/04/ChatGPT_logo.svg', color: '#10a37f' },
+  { id: 4, name: 'Canva', icon: 'https://upload.wikimedia.org/wikipedia/commons/0/08/Canva_icon_2021.svg', color: '#7d2ae8' },
+  { id: 5, name: 'Grok', icon: 'https://grok.x.ai/favicon.ico', color: '#2c2c2c' },
+  { id: 6, name: 'Gemini', icon: 'https://www.gstatic.com/lamda/images/gemini_sparkle_v002_d4735304ff6292a690345.svg', color: '#4285f4' },
 ]
 
 const initialProducts = [
